@@ -99,16 +99,3 @@ Proyek-Citra/
    ```
 
 ---
-
-## 🖼️ Foto untuk Uji Coba (*Sample Images*)
-
-Untuk menguji seluruh fitur algoritma pengolahan citra dengan optimal, disarankan menyiapkan folder `samples/` (atau mengunggah gambar langsung lewat tombol **📂 Unggah Gambar**) dengan karakteristik foto berikut:
-
-| Kategori Uji Coba | Karakteristik Gambar yang Disarankan | Filter / Fitur yang Cocok Diuji |
-| :--- | :--- | :--- |
-| **1. Foto Potret (*Portrait*)** | Foto wajah atau setengah badan dengan latar belakang cukup ramai. | *Bokeh*, *Aras Lokal (Retouch)*, *Citra Digital*, *Mode Photobooth*. |
-| **2. Foto Arsitektur / Objek Tegas** | Foto bangunan, papan catur, atau benda dengan garis kontras tinggi. | *Sobel*, *Prewitt*, *Roberts*, *Canny*, *Distorsi Horis/Vert*, *Rotasi*. |
-| **3. Foto Pencahayaan Redup (*Low-Light*)** | Foto dalam ruangan atau area bayangan gelap (*underexposed*). | *Perataan Histogram*, *Bayangan (Shadow)*, *Kecerahan*, *Kontras*, pengamatan grafik *Histogram*. |
-| **4. Foto Pemandangan Warna-Warni** | Foto alam, bunga, atau objek dengan gradasi warna beragam. | *Segmentasi*, *Citra Indeks*, *Kanal RGB (Merah/Hijau/Biru)*, *Saturasi*. |
-
-> **Tips Uji Coba Cepat:** Anda juga dapat menggunakan gambar standar pengolahan citra seperti `lena.png`, `cameraman.tif`, `peppers.png`, atau langsung membuka kamera menggunakan tombol **📷** di bagian bawah aplikasi.
