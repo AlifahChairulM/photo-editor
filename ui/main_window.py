@@ -232,7 +232,7 @@ class MainWindow(QMainWindow):
         self.label_before.setObjectName("image_display")
         self.label_before.setAlignment(Qt.AlignCenter)
         self.label_before.setMinimumSize(250, 150) 
-        self.label_before.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        self.label_before.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Ignored)
         box_before.addWidget(self.label_before, stretch=3)
 
         self.lbl_hist_before = QLabel("Histogram Before")
@@ -240,7 +240,7 @@ class MainWindow(QMainWindow):
         self.lbl_hist_before.setAlignment(Qt.AlignCenter)
         self.lbl_hist_before.setMinimumHeight(80)
         self.lbl_hist_before.setMaximumHeight(150)
-        self.lbl_hist_before.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
+        self.lbl_hist_before.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         box_before.addWidget(self.lbl_hist_before, stretch=1)
 
         # KOTAK AFTER
@@ -257,7 +257,7 @@ class MainWindow(QMainWindow):
         self.label_after.setObjectName("image_display")
         self.label_after.setAlignment(Qt.AlignCenter)
         self.label_after.setMinimumSize(250, 150)
-        self.label_after.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        self.label_after.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Ignored)
         box_after.addWidget(self.label_after, stretch=3)
 
         self.lbl_hist_after = QLabel("Histogram After")
@@ -265,11 +265,11 @@ class MainWindow(QMainWindow):
         self.lbl_hist_after.setAlignment(Qt.AlignCenter)
         self.lbl_hist_after.setMinimumHeight(80)
         self.lbl_hist_after.setMaximumHeight(150)
-        self.lbl_hist_after.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
+        self.lbl_hist_after.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         box_after.addWidget(self.lbl_hist_after, stretch=1)
 
-        body_layout.addLayout(box_before)
-        body_layout.addLayout(box_after)
+        body_layout.addLayout(box_before, stretch=1)
+        body_layout.addLayout(box_after, stretch=1)
 
         self.view_stack.addWidget(self.normal_mode_widget)
 
@@ -982,8 +982,20 @@ class MainWindow(QMainWindow):
         self.camera.stop()
         self.is_realtime_mode = False
         self.latest_camera_frame = None
-        self.btn_smart_camera.setText("Buka Kamera")
-        self.btn_smart_camera.setStyleSheet("")
+        self.btn_smart_camera.setText("📷")
+        self.btn_smart_camera.setToolTip("Buka / Jepret Kamera")
+        self.btn_smart_camera.setStyleSheet("""
+            QPushButton {
+                background-color: #313244;
+                border: 2px solid #a6e3a1;
+                border-radius: 30px;
+                color: #cdd6f4;
+                font-size: 26px;
+                text-align: center;
+            }
+            QPushButton:hover { background-color: #45475a; }
+        """)
+        self.btn_close_camera.hide()
 
         file_path, _ = QFileDialog.getOpenFileName(
             self, "Pilih Gambar", "", "Image Files (*.png *.jpg *.jpeg *.bmp)"
@@ -1108,16 +1120,22 @@ class MainWindow(QMainWindow):
         else:
             img_rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
 
-        lbl_w = max(100, target_label.width())
-        lbl_h = max(100, target_label.height())
+        rect = target_label.contentsRect()
+        avail_w = max(100, rect.width())
+        avail_h = max(100, rect.height())
 
-        resized_img = cv2.resize(img_rgb, (lbl_w, lbl_h), interpolation=cv2.INTER_LANCZOS4)
+        img_h, img_w = img_rgb.shape[:2]
+        scale = min(avail_w / img_w, avail_h / img_h)
+        new_w = max(1, int(img_w * scale))
+        new_h = max(1, int(img_h * scale))
+
+        resized_img = cv2.resize(img_rgb, (new_w, new_h), interpolation=cv2.INTER_LANCZOS4)
 
         q_img = QImage(
-            resized_img.tobytes(), 
-            lbl_w, 
-            lbl_h, 
-            lbl_w * 3, 
+            resized_img.tobytes(),
+            new_w,
+            new_h,
+            new_w * 3,
             QImage.Format_RGB888
         )
         
@@ -1189,9 +1207,12 @@ class MainWindow(QMainWindow):
             plt.close(fig)
             buf.seek(0)
 
+            rect = target_label.contentsRect()
+            hist_w = max(50, rect.width())
+            hist_h = max(40, rect.height())
             pixmap = QPixmap()
             pixmap.loadFromData(buf.getvalue())
-            target_label.setPixmap(pixmap.scaled(target_label.size(), Qt.IgnoreAspectRatio, Qt.SmoothTransformation))
+            target_label.setPixmap(pixmap.scaled(hist_w, hist_h, Qt.IgnoreAspectRatio, Qt.SmoothTransformation))
 
         except Exception as e:
             print(f"[WARN] Gagal membuat histogram: {e}")
